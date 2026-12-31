@@ -1,3 +1,4 @@
+import { nextDraw } from "./models/bayesian/next";
 import { createRoot } from "react-dom/client";
 import {
   useState as state,
@@ -182,6 +183,7 @@ function App() {
       ),
     [all, country, selected, from, to],
   );
+  const forecast = useMemo(() => nextDraw(rows.map((r) => r.number)), [rows]);
   const n = rows.length,
     last = rows.at(-1),
     cols = Array.from(
@@ -507,6 +509,63 @@ function App() {
                 </small>
               )}
             </div>
+          )}
+          {page === 0 && n > 0 && (
+            <section className="hero">
+              <h2>ประมาณการงวดถัดไป • {selected}</h2>
+              {forecast ? (
+                <>
+                  <p>
+                    หลังงวด {last?.date} ตามช่วงที่เลือก • Bayes จาก {n} งวด
+                  </p>
+                  <div
+                    className="flex flex-wrap gap-2 my-4"
+                    aria-label={forecast.number}
+                  >
+                    {forecast.positions.map(({ p, ties }, i) => (
+                      <div key={i} className="text-center">
+                        <strong className="block rounded-lg bg-teal-100 text-slate-900 text-3xl py-2 mb-1">
+                          {forecast.number[i]}
+                        </strong>
+                        <span className="text-xs">
+                          {pct(p)}
+                          {ties.length > 1 ? "*" : ""}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div>
+                    ทดสอบย้อนหลัง {forecast.tested} งวดท้าย • ตรงทั้งชุด{" "}
+                    {forecast.exact} งวด
+                  </div>
+                  <div>ตรงรายหลัก {pct(forecast.accuracy)} เทียบกับสุ่ม 10%</div>
+                  <details className="mt-2">
+                    <summary className="text-teal-200">
+                      วิธีคำนวณและข้อจำกัด
+                    </summary>
+                    <div>
+                      เลือกเลขที่มีค่า (จำนวนครั้ง + 1) / (จำนวนงวด + 10)
+                      สูงสุดในแต่ละหลักจากซ้าย เปอร์เซ็นต์ใต้เลขเป็นค่าประมาณเฉพาะหลัก ทดสอบ
+                      20% ท้ายโดยใช้เฉพาะงวดก่อนหน้า และใช้ทุกงวดที่เลือกเพื่อประมาณงวดถัดไป
+                      โมเดลนี้ใช้ค่าคงที่ แยกจากการตั้งค่าในห้องทดลอง
+                    </div>
+                    {forecast.positions.map(
+                      ({ ties }, i) =>
+                        ties.length > 1 && (
+                          <div key={i}>
+                            * หลักที่ {i + 1} เสมอกัน {ties.join(", ")} เลือกเลขน้อยสุด
+                          </div>
+                        ),
+                    )}
+                  </details>
+                  <div className="mt-2 text-sm text-teal-100">
+                    ผลทดลองยังไม่ยืนยันว่าแม่นกว่าการสุ่ม
+                  </div>
+                </>
+              ) : (
+                <p>ต้องมีอย่างน้อย 50 งวดเพื่อแสดงประมาณการ</p>
+              )}
+            </section>
           )}
           {page === 0 && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
