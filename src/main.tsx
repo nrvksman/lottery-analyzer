@@ -1,3 +1,5 @@
+import Entry from "./components/Entry";
+import { todayTH } from "./services/entry";
 import Summary from "./components/Summary";
 import { seriesFor, thaiLabels, laoLabels } from "./services/summary";
 import { nextDraw } from "./models/bayesian/next";
@@ -120,7 +122,7 @@ function App() {
     [country, C] = state("TH"),
     [prize, P] = state(""),
     [from, F] = state("1997"),
-    [to, T] = state("2026"),
+    [to, T] = state(todayTH().slice(0, 4)),
     [pos, B] = state(0),
     [feature, Y] = state(0),
     [q, Q] = state(""),
@@ -144,26 +146,29 @@ function App() {
       .catch((e) => M(String(e)))
       .finally(() => U(false));
   }, []);
+  async function mergeRows(a: Draw[]) {
+    const { data, duplicates } = validate([...all, ...a]);
+    await set("rows", data);
+    save(data);
+    C(a[0].country);
+    P(a[0].prize);
+    B(0);
+    Y(0);
+    F("1997");
+    T(String(Math.max(2026, ...data.map((r) => +r.date.slice(0, 4)))));
+    M(
+      "เพิ่ม " +
+        (data.length - all.length) +
+        " รายการ • ข้ามรายการซ้ำ " +
+        duplicates,
+    );
+  }
   async function upload(file: File) {
     U(true);
     try {
       const a = parse(await file.text(), /\.csv$/i.test(file.name));
       if (!a.length) throw Error("ไฟล์ว่าง");
-      const { data, duplicates } = validate([...all, ...a]);
-      await set("rows", data);
-      save(data);
-      C(a[0].country);
-      P(a[0].prize);
-      B(0);
-      Y(0);
-      F("1997");
-      T(String(Math.max(2026, ...data.map((r) => +r.date.slice(0, 4)))));
-      M(
-        "เพิ่ม " +
-          (data.length - all.length) +
-          " รายการ • ข้ามรายการซ้ำ " +
-          duplicates,
-      );
+      await mergeRows(a);
     } catch (e) {
       M(String(e));
     } finally {
@@ -256,7 +261,7 @@ function App() {
     </label>
   );
   const years = Array.from(
-    { length: Math.max(new Date().getFullYear(), 2026) - 1996 },
+    { length: Math.max(+todayTH().slice(0, 4), 2026) - 1996 },
     (_, i) => String(1997 + i),
   );
   const positions = cols.map((_, i) => String(i + 1));
@@ -269,7 +274,7 @@ function App() {
   const button = (
     <button className="primary" onClick={() => go(9)}>
       <Upload size={17} />
-      นำเข้าข้อมูล
+      เพิ่มผล / นำเข้า
     </button>
   );
   const config = {
@@ -426,7 +431,7 @@ function App() {
           })}
         </nav>
         <div className="hidden lg:block text-xs mt-12 px-3 text-slate-400">
-          TH / LA　 •　1997 – 2026
+          TH / LA　 •　1997 – {todayTH().slice(0, 4)}
         </div>
       </aside>
       <div className="body">
@@ -660,6 +665,24 @@ function App() {
                 {button}
               </section>
             )
+          )}
+          {page === 9 && (
+            <Entry
+              country={country}
+              all={all}
+              busy={busy}
+              commit={async (a) => {
+                U(true);
+                try {
+                  await mergeRows(a);
+                  M("บันทึกงวด " + a[0].date + " แล้ว • คำนวณประมาณการใหม่แล้ว");
+                  go(0);
+                  window.scrollTo(0, 0);
+                } finally {
+                  U(false);
+                }
+              }}
+            />
           )}
           {page === 9 && (
             <section>
