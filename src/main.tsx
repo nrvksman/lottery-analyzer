@@ -184,8 +184,15 @@ function App() {
   );
   const n = rows.length,
     last = rows.at(-1),
-    cols = Array.from({ length: last?.number.length || 1 }, (_, i) =>
-      rows.map((r) => +r.number[i]),
+    cols = Array.from(
+      {
+        length:
+          last?.number.length ||
+          all.find((r) => r.country === country && r.prize === selected)?.number
+            .length ||
+          1,
+      },
+      (_, i) => rows.map((r) => +r.number[i]),
     ),
     x = cols[pos],
     y = cols[feature],
@@ -475,6 +482,31 @@ function App() {
                 B(+v - 1),
               )}
             </section>
+          )}
+          {!busy && page !== 9 && (
+            <div className="row justify-between">
+              <small>
+                {n
+                  ? rows[0].date + " ถึง " + last?.date + " • " + n + " งวด"
+                  : "ไม่มีงวดในช่วงที่เลือก"}
+                {country === "LA"
+                  ? " • คลังลาวเริ่มปี 2020 เฉพาะเลขบน 2 และ 3 ตัวในปีแรก"
+                  : ""}
+              </small>
+              <a
+                className="text-teal-600 underline"
+                href="./data/lottery_thailand_laos_1997_2026.json"
+                download
+              >
+                ดาวน์โหลดข้อมูลไทยและลาว JSON
+              </a>
+              {selected?.includes("ช่อง") && (
+                <small>
+                  ช่องตามลำดับที่แหล่งข้อมูลแสดง อาจมีการเรียงเลข
+                  จึงไม่ควรตีความเป็นลำดับการจับรางวัล
+                </small>
+              )}
+            </div>
           )}
           {page === 0 && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
