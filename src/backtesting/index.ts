@@ -1,3 +1,4 @@
+import {fit,mix} from '../models/ensemble'
 import {logistic} from '../models/machine-learning'
 import {digits,counts,norm} from '../models/frequency'
 import {markov} from '../models/markov'
@@ -21,15 +22,17 @@ if(x.length<50||x.length!==y.length)throw Error('ต้องมีอย่า�
 const end=x.length,start=end-Math.ceil(end*o.test/100),train=start-Math.ceil(end*.2)
 const diagnostics=tests(x.slice(0,train))
 const validation:Log={},test:Log={}
+let ensemble:ReturnType<typeof fit>|undefined
 let next:Forecast={}
 for(let i=train;i<=end;i++){
 const l=o.window?Math.max(0,i-o.window):0
 const f=predict(x.slice(l,i),y.slice(l,i),o,i)
+if(i===start)ensemble=fit(validation);if(ensemble)f.Ensemble=mix(f,ensemble.weights,ensemble.temp)
 if(i===end)next=f
 else {const log=i<start?validation:test
 for(const [name,p] of Object.entries(f))(log[name]??=[]).push({index:i,p,actual:x[i]})}
 if(i%10===0)progress(Math.round(100*(i-train)/(end-train)))
 }
 const ranking=Object.entries(test).map(([name,a])=>({name,...metrics(a,o.k)})).sort((a,b)=>a.loss-b.loss)
-return {train,start,diagnostics,validation,test,next,ranking}
+return {ensemble,train,start,diagnostics,validation,test,next,ranking}
 }

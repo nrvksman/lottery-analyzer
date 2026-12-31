@@ -15,3 +15,4 @@ test('uniform tie handling',()=>{const m=metrics([{index:1,actual:9,p:digits.map
 test('future isolation',()=>{const x=Array(6).fill(digits).flat();const a=walk(x,x,defaults);x[48]=0;const b=walk(x,x,defaults);expect(a.validation).toEqual(b.validation);for(const k in a.test)expect(a.test[k][0].p).toEqual(b.test[k][0].p)})
 import {logistic} from '../src/models/machine-learning'
 test('softmax',()=>expect(sum(logistic(digits,1).p)).toBeCloseTo(1))
+test('validation only',()=>{const x=Array(6).fill(digits).flat();const a=walk(x,x,defaults);x.fill(1,48);expect(a.ensemble).toEqual(walk(x,x,defaults).ensemble);expect(sum(a.next.Ensemble)).toBeCloseTo(1)})
