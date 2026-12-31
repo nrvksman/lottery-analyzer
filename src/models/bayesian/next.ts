@@ -1,5 +1,8 @@
 // Dirichlet(1,...,1) posterior predictive, independently per position.
-export function nextDraw(values: string[]) {
+export function nextDraw(
+  values: string[],
+  before?: (index: number, pick: string) => void,
+) {
   if (values.length < 50) return null;
   const counts = Array.from(values[0], () => Array<number>(10).fill(1));
   const tested = Math.ceil(values.length / 5);
@@ -9,6 +12,7 @@ export function nextDraw(values: string[]) {
     return counts.map((c) => c.indexOf(Math.max(...c))).join("");
   }
   values.forEach((number, i) => {
+    if (i >= 50) before?.(i, pick());
     if (i >= values.length - tested) {
       const predicted = pick();
       exact += Number(predicted === number);

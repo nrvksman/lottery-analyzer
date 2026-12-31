@@ -1,3 +1,5 @@
+import Summary from "./components/Summary";
+import { seriesFor, thaiLabels } from "./services/summary";
 import { nextDraw } from "./models/bayesian/next";
 import { createRoot } from "react-dom/client";
 import {
@@ -169,30 +171,29 @@ function App() {
     }
   }
   const prizes = [
-      ...new Set(all.filter((r) => r.country === country).map((r) => r.prize)),
+      ...new Set([
+        ...(country === "TH" ? ["รางวัลที่ 1", ...thaiLabels] : []),
+        ...all.filter((r) => r.country === country).map((r) => r.prize),
+      ]),
     ],
     selected = prize || prizes[0];
+  const series = useMemo(
+    () => seriesFor(all, country, selected),
+    [all, country, selected],
+  );
   const rows = useMemo(
     () =>
-      all.filter(
-        (r) =>
-          r.country === country &&
-          r.prize === selected &&
-          r.date.slice(0, 4) >= from &&
-          r.date.slice(0, 4) <= to,
+      series.filter(
+        (r) => r.date.slice(0, 4) >= from && r.date.slice(0, 4) <= to,
       ),
-    [all, country, selected, from, to],
+    [series, from, to],
   );
   const forecast = useMemo(() => nextDraw(rows.map((r) => r.number)), [rows]);
   const n = rows.length,
     last = rows.at(-1),
     cols = Array.from(
       {
-        length:
-          last?.number.length ||
-          all.find((r) => r.country === country && r.prize === selected)?.number
-            .length ||
-          1,
+        length: last?.number.length || series[0]?.number.length || 1,
       },
       (_, i) => rows.map((r) => +r.number[i]),
     ),
@@ -509,6 +510,19 @@ function App() {
                 </small>
               )}
             </div>
+          )}
+          {page === 0 && (
+            <Summary
+              all={all}
+              country={country}
+              from={from}
+              to={to}
+              select={(s) => {
+                P(s);
+                B(0);
+                Y(0);
+              }}
+            />
           )}
           {page === 0 && n > 0 && (
             <section className="hero">
