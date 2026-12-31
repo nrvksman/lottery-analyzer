@@ -1,5 +1,5 @@
 import Summary from "./components/Summary";
-import { seriesFor, thaiLabels } from "./services/summary";
+import { seriesFor, thaiLabels, laoLabels } from "./services/summary";
 import { nextDraw } from "./models/bayesian/next";
 import { createRoot } from "react-dom/client";
 import {
@@ -172,14 +172,20 @@ function App() {
   }
   const prizes = [
       ...new Set([
-        ...(country === "TH" ? ["รางวัลที่ 1", ...thaiLabels] : []),
+        ...(country === "TH"
+          ? ["รางวัลที่ 1", ...thaiLabels]
+          : ["ลาว 6 หลัก", ...laoLabels]),
         ...all.filter((r) => r.country === country).map((r) => r.prize),
       ]),
     ],
     selected = prize || prizes[0];
+  const rawLao = country === "LA" && page === 1;
   const series = useMemo(
-    () => seriesFor(all, country, selected),
-    [all, country, selected],
+    () =>
+      rawLao
+        ? all.filter((r) => r.country === "LA" && r.prize === selected)
+        : seriesFor(all, country, selected),
+    [all, country, selected, rawLao],
   );
   const rows = useMemo(
     () =>
@@ -493,7 +499,9 @@ function App() {
                   ? rows[0].date + " ถึง " + last?.date + " • " + n + " งวด"
                   : "ไม่มีงวดในช่วงที่เลือก"}
                 {country === "LA"
-                  ? " • คลังลาวเริ่มปี 2020 เฉพาะเลขบน 2 และ 3 ตัวในปีแรก"
+                  ? rawLao
+                    ? " • ผลตามต้นฉบับ รวมงวดที่มีเฉพาะเลขสั้น"
+                    : " • วิเคราะห์เลขบน–ล่างจากงวดที่มีเลขลาวครบ 6 หลักเท่านั้น ดูผลต้นฉบับทั้งหมดในข้อมูลย้อนหลัง"
                   : ""}
               </small>
               <a

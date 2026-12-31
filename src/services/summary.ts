@@ -2,7 +2,22 @@ import type { Draw } from "./data";
 import { nextDraw } from "../models/bayesian/next";
 export const thaiLabels = ["3 ตัวบน", "2 ตัวบน", "2 ตัวล่าง"];
 export const laoLabels = ["ลาว 3 ตัวบน", "ลาว 2 ตัวบน", "ลาว 2 ตัวล่าง"];
+export function laoPart(number: string, index: number) {
+  return index === 2 ? number.slice(2, 4) : number.slice(index === 0 ? -3 : -2);
+}
 export function seriesFor(all: Draw[], country: string, prize: string) {
+  // Same dates, same positional model as the six-digit card. Preserve strings.
+  const laoIndex = laoLabels.indexOf(prize);
+  if (country === "LA" && laoIndex >= 0) {
+    return all
+      .filter(
+        (r) =>
+          r.country === "LA" &&
+          r.prize === "ลาว 6 หลัก" &&
+          r.number.length === 6,
+      )
+      .map((r) => ({ ...r, prize, number: laoPart(r.number, laoIndex) }));
+  }
   const idx = country === "TH" ? thaiLabels.indexOf(prize) : -1;
   const source = idx < 0 ? prize : idx === 2 ? "เลขท้าย 2 ตัว" : "รางวัลที่ 1";
   const rows = all.filter((r) => r.country === country && r.prize === source);

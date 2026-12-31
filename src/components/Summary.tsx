@@ -31,6 +31,12 @@ export default function Summary({
           : " ตามข้อมูลล่าสุดของแต่ละประเภท"}{" "}
         • Bayes
       </p>
+      {country === "LA" && (
+        <p>
+          3 ตัวบนใช้หลัก 4–6 • 2 ตัวบนใช้หลัก 5–6 • 2 ตัวล่างใช้หลัก 3–4 นับจากซ้ายของเลขลาว
+          6 หลัก
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2 my-3">
         {cards.map(({ label, f, date }) => (
           <button
