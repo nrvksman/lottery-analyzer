@@ -1,3 +1,4 @@
+import {logistic} from '../models/machine-learning'
 import {digits,counts,norm} from '../models/frequency'
 import {markov} from '../models/markov'
 import {posterior} from '../models/bayesian'
@@ -12,7 +13,7 @@ export type Options=typeof defaults
 export type Forecast=Record<string,number[]>
 export function predict(x:number[],y:number[],o:Options,i:number):Forecast{
 const r=rng(o.seed);for(let j=0;j<i;j++)r()
-return {Uniform:digits.map(()=>.1),Historical:norm(counts(x)),Seeded:norm(digits.map(()=>r())),Bayes:posterior(x,o.alpha),Conditional:conditional(x.slice(1),y.slice(0,-1),y.at(-1)!),Markov1:markov(x),Markov2:markov(x,2),...moving(x,o.rolling),...series(x,o.period)}
+return {Logistic:logistic(x,o.lag).p,Uniform:digits.map(()=>.1),Historical:norm(counts(x)),Seeded:norm(digits.map(()=>r())),Bayes:posterior(x,o.alpha),Conditional:conditional(x.slice(1),y.slice(0,-1),y.at(-1)!),Markov1:markov(x),Markov2:markov(x,2),...moving(x,o.rolling),...series(x,o.period)}
 }
 export type Log=Record<string,Step[]>
 export function walk(x:number[],y:number[],o:Options,progress=(n:number)=>{}){
