@@ -1,0 +1,10 @@
+<meta charset="utf-8"><iframe width="375" height="812" src="/"></iframe><script>
+const frame=document.querySelector('iframe')
+frame.onload=async()=>{
+const doc=frame.contentDocument
+while(!doc.querySelector("nav button"))await new Promise(requestAnimationFrame);for(const b of doc.querySelectorAll('nav button')){
+b.click(); await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)
+document.body.append(b.textContent+' '+doc.documentElement.scrollWidth+' ')
+}
+}
+</script>

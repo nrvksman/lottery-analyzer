@@ -1,0 +1,28 @@
+export const defaults = {
+  window: 0,
+  rolling: 30,
+  seed: 42,
+  k: 3,
+  test: 20,
+  period: 12,
+  alpha: 1,
+  iterations: 10000,
+  lag: 1,
+};
+export const models = [
+  "Uniform",
+  "Historical",
+  "Seeded",
+  "Bayes",
+  "Conditional",
+  "Markov1",
+  "Markov2",
+  "SMA",
+  "WMA",
+  "EMA",
+  "Trend",
+  "AR1",
+  "Season",
+  "Logistic",
+  "Ensemble",
+];
