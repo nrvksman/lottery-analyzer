@@ -17,6 +17,7 @@ export default function Chart({
     c.setOption({
       tooltip: {
         trigger: "axis",
+        confine: true,
         valueFormatter: (n: number) => n.toFixed(2) + "%",
       },
       grid: { top: 15, right: 12, left: 46, bottom: 26 },

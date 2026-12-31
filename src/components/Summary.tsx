@@ -1,3 +1,4 @@
+import { CircleHelp, Target } from "lucide-react";
 import { useMemo, useState } from "react";
 import { summarize } from "../services/summary";
 import type { Draw } from "../services/data";
@@ -19,50 +20,79 @@ export default function Summary({
     [all, country, from, to],
   );
   const [open, setOpen] = useState(false);
+  const [help, toggle] = useState(false);
   const dates = new Set(cards.map((c) => c.date));
   if (!cards.some((c) => c.date)) return null;
   return (
-    <section>
-      <h2>สรุปเลขบน–ล่าง • {country === "TH" ? "ไทย" : "ลาว"}</h2>
+    <section className="picks">
+      <div className="summary-head">
+        <h2>ประมาณการงวดถัดไป</h2>
+        <button
+          aria-label="วิธีอ่านเลข"
+          aria-expanded={help}
+          onClick={() => toggle(!help)}
+        >
+          <CircleHelp size={19} />
+        </button>
+      </div>
       <p>
-        ประมาณการงวดถัดไป
-        {dates.size === 1
-          ? " หลัง " + cards[0].date
-          : " ตามข้อมูลล่าสุดของแต่ละประเภท"}{" "}
-        • Bayes
+        {dates.size === 1 ? "หลังงวด " + cards[0].date : "ตามงวดล่าสุดแต่ละชุด"} ·
+        Bayes
       </p>
-      {country === "LA" && (
+      {help && (
         <p>
-          3 ตัวบนใช้หลัก 4–6 • 2 ตัวบนใช้หลัก 5–6 • 2 ตัวล่างใช้หลัก 3–4 นับจากซ้ายของเลขลาว
-          6 หลัก
+          {country === "LA"
+            ? "นับจากซ้าย เลขบนใช้หลัก 4–6 หรือ 5–6 เลขล่างใช้หลัก 3–4"
+            : "เลขบนมาจากท้ายรางวัลที่ 1 เลขล่างเป็นรางวัลแยก"}{" "}
+          • รูปเป้าแสดงจำนวนครั้งที่ตรงทั้งชุดจากการทดสอบ 20% ท้าย
         </p>
       )}
       <div className="grid grid-cols-3 gap-2 my-3">
-        {cards.map(({ label, f, date }) => (
+        {cards.map(({ label, f, date }, i) => (
           <button
             key={label}
-            className="flex-col gap-1 bg-teal-500/10 px-1 py-3"
+            className={"pick pick" + i}
             onClick={() => select(label)}
           >
             <span className="text-sm">{label.replace("ลาว ", "")}</span>
-            <strong className="text-3xl tracking-wider">
-              {f?.number ?? "—"}
-            </strong>
-            <small>{f ? f.exact + " / " + f.tested : "ไม่ถึง 50 งวด"}</small>
+            <svg viewBox="0 0 70 8" width="68" height="9" aria-hidden="true">
+              {Array.from(
+                { length: i === 2 && country === "TH" ? 2 : 6 },
+                (_, j) => (
+                  <rect
+                    key={j}
+                    x={i === 2 && country === "TH" ? 24 + j * 12 : j * 12}
+                    y="1"
+                    rx="2"
+                    width="10"
+                    height="5"
+                    fill="currentColor"
+                    opacity={
+                      (
+                        i === 2
+                          ? country === "TH" || j === 2 || j === 3
+                          : j >= 3 + i
+                      )
+                        ? 1
+                        : 0.18
+                    }
+                  />
+                ),
+              )}
+            </svg>
+            <strong>{f?.number ?? "—"}</strong>
+            <small>
+              <Target size={13} />
+              {f ? f.exact + " / " + f.tested : "< 50 งวด"}
+            </small>
             {dates.size > 1 && <small>{date}</small>}
           </button>
         ))}
       </div>
-      <p>ตัวเลขใต้แต่ละชุดคือจำนวนครั้งที่ตรงทั้งชุด / งวดทดสอบ 20% ท้าย แตะเลขเพื่อดูรายหลัก</p>
-      {country === "TH" && (
-        <p>บนใช้ท้ายรางวัลที่ 1 ส่วนล่างใช้รางวัลเลขท้าย 2 ตัว เลขบนทั้งสองชุดจึงสัมพันธ์กัน</p>
-      )}
-      <p>ยังไม่มีหลักฐานว่าเลขเหล่านี้มีโอกาสออกมากกว่าการสุ่ม</p>
+      <small>ยังไม่ยืนยันว่าแม่นกว่าสุ่ม</small>
       {history.length > 0 && (
         <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-          <summary>
-            เทียบเลขประมาณการกับผลจริงรายงวด ({history.length} งวด)
-          </summary>
+          <summary>เทียบผลจริง ({history.length} งวด)</summary>
           {open && (
             <>
               <p>

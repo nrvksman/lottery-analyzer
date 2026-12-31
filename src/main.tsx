@@ -1,3 +1,4 @@
+import { Menu, X, SlidersHorizontal, Plus, Target } from "lucide-react";
 import Entry from "./components/Entry";
 import { todayTH } from "./services/entry";
 import Summary from "./components/Summary";
@@ -24,7 +25,6 @@ import {
   FolderOpen,
   Moon,
   Sun,
-  Upload,
   CalendarDays,
   Hash,
   ChartSpline,
@@ -116,6 +116,8 @@ function heat(a: number[][]) {
   );
 }
 function App() {
+  const [menu, setMenu] = state(false),
+    [filters, setFilters] = state(false);
   const [page, go] = state(0),
     [dark, toggle] = state(false),
     [all, save] = state<Draw[]>([]),
@@ -273,8 +275,8 @@ function App() {
   );
   const button = (
     <button className="primary" onClick={() => go(9)}>
-      <Upload size={17} />
-      เพิ่มผล / นำเข้า
+      <Plus size={18} />
+      เพิ่มผล
     </button>
   );
   const config = {
@@ -414,14 +416,26 @@ function App() {
             size={34}
           />
           Lottery Lab
+          <button
+            className="mobile-menu"
+            aria-label="เมนู"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
         </div>
-        <nav>
+        <nav className={menu ? "opened" : ""}>
           {names.map((t, i) => {
             const Icon = icons[i];
             return (
               <button
                 key={t}
-                onClick={() => go(i)}
+                onClick={() => {
+                  go(i);
+                  setMenu(false);
+                  window.scrollTo(0, 0);
+                }}
                 className={page === i ? "active" : ""}
               >
                 <Icon size={18} />
@@ -439,7 +453,6 @@ function App() {
           <header>
             <div>
               <h1>{page ? names[page] : "ภาพรวมสถิติ"}</h1>
-              <p>วิเคราะห์ผลสลากไทยและลาวย้อนหลัง</p>
             </div>
             <div className="row">
               <button aria-label="สลับธีม" onClick={() => toggle(!dark)}>
@@ -454,7 +467,7 @@ function App() {
             </section>
           )}
           {page !== 9 && (
-            <section className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <section className={"filters " + (filters ? "expanded" : "")}>
               <label>
                 ประเทศ
                 <select
@@ -471,7 +484,7 @@ function App() {
                 </select>
               </label>
               {picker(
-                "ประเภทรางวัล",
+                "รางวัล",
                 selected || "ทั้งหมด",
                 prizes.length ? prizes : ["ทั้งหมด"],
                 (v) => {
@@ -480,49 +493,54 @@ function App() {
                   Y(0);
                 },
               )}
-              {picker(
-                "ตั้งแต่ ค.ศ.",
-                from,
-                years.filter((t) => t <= to),
-                F,
-              )}
-              {picker(
-                "ถึง ค.ศ.",
-                to,
-                years.filter((t) => t >= from),
-                T,
-              )}
-              {picker("หลักจากซ้าย", String(pos + 1), positions, (v) =>
-                B(+v - 1),
-              )}
+              <button
+                className="filter-switch"
+                aria-label="ช่วงปีและหลัก"
+                aria-expanded={filters}
+                onClick={() => setFilters(!filters)}
+              >
+                <SlidersHorizontal size={19} />
+              </button>
+              <div className="advanced">
+                {picker(
+                  "ตั้งแต่ ค.ศ.",
+                  from,
+                  years.filter((t) => t <= to),
+                  F,
+                )}
+                {picker(
+                  "ถึง ค.ศ.",
+                  to,
+                  years.filter((t) => t >= from),
+                  T,
+                )}
+                {picker("หลักจากซ้าย", String(pos + 1), positions, (v) =>
+                  B(+v - 1),
+                )}
+              </div>
             </section>
           )}
           {!busy && page !== 9 && (
-            <div className="row justify-between">
-              <small>
-                {n
-                  ? rows[0].date + " ถึง " + last?.date + " • " + n + " งวด"
-                  : "ไม่มีงวดในช่วงที่เลือก"}
-                {country === "LA"
-                  ? rawLao
-                    ? " • ผลตามต้นฉบับ รวมงวดที่มีเฉพาะเลขสั้น"
-                    : " • วิเคราะห์เลขบน–ล่างจากงวดที่มีเลขลาวครบ 6 หลักเท่านั้น ดูผลต้นฉบับทั้งหมดในข้อมูลย้อนหลัง"
-                  : ""}
-              </small>
+            <details className="sources">
+              <summary>
+                {from}–{to} · หลัก {pos + 1} · {n} งวด
+              </summary>
+              <p>
+                {n > 0 && rows[0].date + " — " + last?.date}
+                {country === "LA" &&
+                  (rawLao ? " • รวมเลขสั้น" : " • ใช้เฉพาะงวดที่มีเลขครบ 6 หลัก")}
+              </p>
               <a
                 className="text-teal-600 underline"
                 href="./data/lottery_thailand_laos_1997_2026.json"
                 download
               >
-                ดาวน์โหลดข้อมูลไทยและลาว JSON
+                ดาวน์โหลด JSON
               </a>
               {selected?.includes("ช่อง") && (
-                <small>
-                  ช่องตามลำดับที่แหล่งข้อมูลแสดง อาจมีการเรียงเลข
-                  จึงไม่ควรตีความเป็นลำดับการจับรางวัล
-                </small>
+                <p>ลำดับช่องตามแหล่งข้อมูล อาจต่างจากลำดับการจับรางวัล</p>
               )}
-            </div>
+            </details>
           )}
           {page === 0 && (
             <Summary
@@ -539,14 +557,17 @@ function App() {
           )}
           {page === 0 && n > 0 && (
             <section className="hero">
-              <h2>ประมาณการงวดถัดไป • {selected}</h2>
+              <h2>{selected} · ประมาณการ</h2>
               {forecast ? (
                 <>
-                  <p>
-                    หลังงวด {last?.date} ตามช่วงที่เลือก • Bayes จาก {n} งวด
-                  </p>
                   <div
-                    className="flex flex-wrap gap-2 my-4"
+                    className="balls"
+                    style={{
+                      gridTemplateColumns:
+                        "repeat(" +
+                        Math.min(6, forecast.positions.length) +
+                        ", minmax(0,1fr))",
+                    }}
                     aria-label={forecast.number}
                   >
                     {forecast.positions.map(({ p, ties }, i) => (
@@ -555,20 +576,52 @@ function App() {
                           {forecast.number[i]}
                         </strong>
                         <span className="text-xs">
-                          {pct(p)}
-                          {ties.length > 1 ? "*" : ""}
+                          {(100 * p).toFixed(1)}%{ties.length > 1 ? "*" : ""}
                         </span>
                       </div>
                     ))}
                   </div>
-                  <div>
-                    ทดสอบย้อนหลัง {forecast.tested} งวดท้าย • ตรงทั้งชุด{" "}
-                    {forecast.exact} งวด
+                  <div className="compare">
+                    <div>
+                      <Target size={16} /> ตรงรายหลัก{" "}
+                      <b>{pct(forecast.accuracy)}</b>
+                    </div>
+                    <div>สุ่ม 10%</div>
                   </div>
-                  <div>ตรงรายหลัก {pct(forecast.accuracy)} เทียบกับสุ่ม 10%</div>
+                  <svg
+                    className="meter"
+                    width="100%"
+                    height="12"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      y="3"
+                      width="100%"
+                      height="6"
+                      rx="3"
+                      fill="#ffffff25"
+                    />
+                    <rect
+                      y="3"
+                      width={
+                        (100 * forecast.accuracy) /
+                          Math.max(0.2, forecast.accuracy) +
+                        "%"
+                      }
+                      height="6"
+                      rx="3"
+                      fill="#60edc6"
+                    />
+                    <rect
+                      x={10 / Math.max(0.2, forecast.accuracy) + "%"}
+                      width="2"
+                      height="12"
+                      fill="#ffbb59"
+                    />
+                  </svg>
                   <details className="mt-2">
                     <summary className="text-teal-200">
-                      วิธีคำนวณและข้อจำกัด
+                      Bayes · ตรงทั้งชุด {forecast.exact}/{forecast.tested} งวด
                     </summary>
                     <div>
                       เลือกเลขที่มีค่า (จำนวนครั้ง + 1) / (จำนวนงวด + 10)
@@ -585,9 +638,6 @@ function App() {
                         ),
                     )}
                   </details>
-                  <div className="mt-2 text-sm text-teal-100">
-                    ผลทดลองยังไม่ยืนยันว่าแม่นกว่าการสุ่ม
-                  </div>
                 </>
               ) : (
                 <p>ต้องมีอย่างน้อย 50 งวดเพื่อแสดงประมาณการ</p>
@@ -804,25 +854,27 @@ function App() {
           {page >= 4 && page <= 8 && lab}
           {diagnostic && (
             <section>
-              <h2>
-                ทดสอบความสุ่ม • {diagnostic === stat ? "ทั้งช่วง" : "ชุดฝึก"} • H ={" "}
-                {fix(diagnostic.H)}
-              </h2>
-              {table(
-                ["วิธี", "ค่าสถิติ", "p", "p ปรับแล้ว", "α = 0.05"],
-                diagnostic.rows.map((r) => [
-                  r.name,
-                  fix(r.t),
-                  r.adj == null ? "—" : fix(r.p),
-                  fix(r.adj),
-                  r.adj == null
-                    ? "ข้อมูลไม่พอ"
-                    : r.adj < 0.05
-                      ? "ปฏิเสธสมมติฐานศูนย์"
-                      : "หลักฐานไม่พอปฏิเสธ",
-                ]),
-              )}
-              <p>ปรับ Bonferroni 5 วิธี ผลไม่ยืนยันความสุ่มหรือความสามารถในการทำนาย</p>
+              <details open={page !== 0}>
+                <summary>
+                  ทดสอบความสุ่ม • {diagnostic === stat ? "ทั้งช่วง" : "ชุดฝึก"} • H ={" "}
+                  {fix(diagnostic.H)}
+                </summary>
+                {table(
+                  ["วิธี", "ค่าสถิติ", "p", "p ปรับแล้ว", "α = 0.05"],
+                  diagnostic.rows.map((r) => [
+                    r.name,
+                    fix(r.t),
+                    r.adj == null ? "—" : fix(r.p),
+                    fix(r.adj),
+                    r.adj == null
+                      ? "ข้อมูลไม่พอ"
+                      : r.adj < 0.05
+                        ? "ปฏิเสธสมมติฐานศูนย์"
+                        : "หลักฐานไม่พอปฏิเสธ",
+                  ]),
+                )}
+                <p>ปรับ Bonferroni 5 วิธี ผลไม่ยืนยันความสุ่มหรือความสามารถในการทำนาย</p>
+              </details>
             </section>
           )}
           {page === 8 && result && (
