@@ -1,0 +1,37 @@
+{
+  "name": "lottery-analyzer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "build": "tsc && vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-thai": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "echarts": "^6.1.0",
+    "idb-keyval": "^6.3.0",
+    "jstat": "^1.9.6",
+    "lucide-react": "^1.97.0",
+    "mathjs": "^15.3.0",
+    "papaparse": "^5.7.2",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "simple-statistics": "^8.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.7"
+  }
+}

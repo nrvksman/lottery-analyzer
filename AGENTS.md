@@ -1,0 +1,1 @@
+Use strict TypeScript. Keep draws as strings. Never fabricate records or metrics. Fit only on prior draws. Freeze selection after validation. Run npm test and npm run build before each milestone commit. Never commit private imports.
